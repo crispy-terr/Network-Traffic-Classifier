@@ -40,6 +40,27 @@ def split_data(df):
     y = df["attack_label"]
     return train_test_split(x, y, test_size=0.2, random_state=42, stratify=y)
 
+# Input: split data dataframes
+# Output: N/A
+# Purpose: Save training/testing split to not perfrom preprocessing every time
+def save_split(x_train, x_test, y_train, y_test):
+    Path("data/training").mkdir(parents=True, exist_ok=True)
+    Path("data/testing").mkdir(parents=True, exist_ok=True)
+    x_train.to_parquet(path="data/training/x_train.parquet")
+    y_train.to_frame().to_parquet(path="data/training/y_train.parquet")
+    x_test.to_parquet(path="data/testing/x_test.parquet")
+    y_test.to_frame().to_parquet(path="data/testing/y_test.parquet")
+
+# Input: N/A
+# Output: Four-tuple of training and testing data
+# Purpose: Load training/testing data split from files saved in preprocessing
+def load_split():
+    x_train = pd.read_parquet(path="data/training/x_train.parquet")
+    y_train = pd.read_parquet(path="data/training/y_train.parquet").squeeze("columns")
+    x_test = pd.read_parquet(path="data/testing/x_test.parquet")
+    y_test = pd.read_parquet(path="data/testing/y_test.parquet").squeeze("columns")
+    return x_train, x_test, y_train, y_test
+
 # Input: N/A
 # Output: Tuple of 4 datasets used in training and testing
 # Purpose: Process data before training and testing
@@ -58,9 +79,8 @@ def preprocessor():
     df = pd.read_parquet("CIC-IDS2017/Network-Flows/CICIDS_Flow.parquet")
     df = sanitize_data(df)
     df = get_relevant_data(df, relevant_data)
-    return split_data(df)
+    x_train, x_test, y_train, y_test = split_data(df)
+    save_split(x_train, x_test, y_train, y_test)
     
 if __name__ == "__main__":
-    x_train, x_test, y_train, y_test = preprocessor()
-    print("Training features:", x_train.shape)
-    print("Testing features:", x_test.shape)
+    preprocessor()
