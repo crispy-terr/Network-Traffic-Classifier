@@ -1,22 +1,42 @@
-from preprocessing import preprocessor
+from pathlib import Path
+from preprocessing import load_split, preprocessor
 from training import train
+from testing import testing
+
+def find_data():
+    data_path_1 = Path("data/training/x_train.parquet").is_file()
+    data_path_2 = Path("data/training/y_train.parquet").is_file()
+    data_path_3 = Path("data/testing/x_test.parquet").is_file()
+    data_path_4 = Path("data/testing/y_test.parquet").is_file()
+
+    if data_path_1 and data_path_2 and data_path_3 and data_path_4:
+        return True
+    return False
+
 
 def main():
     running = True
-
     print("Welcome to Naive Bayes Network Traffic Classifier")
-    print("\t1. Training")
-    print("\t2. Testing")
-    print("\t3. Exit")
+
+    if not find_data():
+        print("* Data not processed...")
+        preprocessor()
+        print("* Data processed...")
+    x_train, x_test, y_train, y_test = load_split()
 
     try:
         while running:
+            print("\t1. Training")
+            print("\t2. Testing")
+            print("\t3. Exit\n")
             operation = input("Traffic Classifier> ")
             if operation == "1" or operation.lower() == "training":
                 preprocessor()
-                train()
+                train(x_train, y_train)
+                print("\tTraining complete...\n")
             elif operation == "2" or operation.lower() == "testing":
-                print("\ttesting")
+                testing(x_test, y_test)
+                print("\tTesting complete...\n")
             elif operation == "3" or operation.lower() == "exit":
                 print("\tClosing application...")
                 running = False

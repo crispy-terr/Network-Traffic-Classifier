@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 from pathlib import Path
 from nids_datasets import Dataset
 from sklearn.model_selection import train_test_split 
@@ -73,14 +74,21 @@ def preprocessor():
                      "Packet Length Mean",
                      "Packet Length Std",
                      "SYN Flag Count", 
-                     "Flow Packets/s"]
+                     "Flow Packets/s",
+                     "source_port"]
 
+    skewed_cols = ["Flow Duration", "Total Fwd Packets", "Total Backward Packets",
+                   "Flow Bytes/s", "Packet Length Mean", "Packet Length Std",
+                   "Flow Packets/s"]
+    
     download_data("CIC-IDS2017", ["Network-Flows"])
     df = pd.read_parquet("CIC-IDS2017/Network-Flows/CICIDS_Flow.parquet")
     df = sanitize_data(df)
     df = get_relevant_data(df, relevant_data)
+    df[skewed_cols] = np.log1p(df[skewed_cols].clip(lower=0))
     x_train, x_test, y_train, y_test = split_data(df)
     save_split(x_train, x_test, y_train, y_test)
+    return x_train, x_test, y_train, y_test
     
 if __name__ == "__main__":
     preprocessor()
