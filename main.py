@@ -1,8 +1,12 @@
 from pathlib import Path
 from preprocessing import load_split, preprocessor
 from training import train
-from testing import testing
+from testing import test
+from file_classification import classify_file
 
+# Input: N/A
+# Output: Boolean
+# Purpose: Check if data has been processed before running.
 def find_data():
     data_path_1 = Path("data/training/x_train.parquet").is_file()
     data_path_2 = Path("data/training/y_train.parquet").is_file()
@@ -13,7 +17,9 @@ def find_data():
         return True
     return False
 
-
+# Input: N/A
+# Output: N/A
+# Purpose: Main driver for program
 def main():
     running = True
     print("Welcome to Naive Bayes Network Traffic Classifier")
@@ -28,20 +34,24 @@ def main():
         while running:
             print("\t1. Training")
             print("\t2. Testing")
-            print("\t3. Exit\n")
+            print("\t3. Classify File")
+            print("\t4. Exit\n")
             operation = input("Traffic Classifier> ")
+
             if operation == "1" or operation.lower() == "training":
-                preprocessor()
                 train(x_train, y_train)
-                print("\tTraining complete...\n")
             elif operation == "2" or operation.lower() == "testing":
-                testing(x_test, y_test)
-                print("\tTesting complete...\n")
-            elif operation == "3" or operation.lower() == "exit":
+                test(x_test, y_test)
+            elif operation == "3" or operation.lower() == "classify":
+                print("\tEnter path to CSV file:")
+                directory = input("Traffic Classifier> ")
+                classify_file(directory)
+            elif operation == "4" or operation.lower() == "exit":
                 print("\tClosing application...")
                 running = False
             else:
                 print("\tInvalid input. Please try again...")
+
     except(KeyboardInterrupt):
         print("\n\tClosing application...")
         running = False

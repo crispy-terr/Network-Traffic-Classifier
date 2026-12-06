@@ -1,5 +1,5 @@
 import numpy as np
-import json
+from model_utils import export_model
 from preprocessing import load_split
 
 # Input: Dataframe containing classes and frequencies
@@ -30,17 +30,10 @@ def calculate_means_stddevs(x_train, y_train):
             mean, stddev = calculate_mean_stddev(instances[col])
             class_info[class_value][col] = (mean, stddev)
     return class_info
-
-# Input: Dictionary of priors
+ 
+# Input: x_train dataframe, y_train columns
 # Output: N/A
-# Purpose: Save model training
-def export_model(info, priors):
-    model = {}
-    model["info"] = info
-    model["priors"] = priors
-    with open("model.json", "w", encoding="utf-8") as f:
-        json.dump(model, f, indent=4)
-
+# Purpose: Driver for training, save model to json
 def train(x_train, y_train):
     print("\tSplit loaded...")
 
@@ -52,6 +45,7 @@ def train(x_train, y_train):
 
     export_model(info, priors)
     print("\tModel saved...")
+    print("\tTraining complete...\n")
 
 if __name__ == "__main__":
     train()

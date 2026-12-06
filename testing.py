@@ -1,6 +1,6 @@
+from model_utils import import_model
 from sklearn.metrics import accuracy_score
 import math
-import json
 
 # Input: Value, Mean, Standard Deviation
 # Output: Probability of value occurring
@@ -10,6 +10,9 @@ def gaussian_probability(x, mean, stddev):
     body = 1/math.sqrt(2 * math.pi * (stddev**2))
     return body * math.exp(exponent)
 
+# Input: Value, Mean, Standard Deviation
+# Output: Probability of value occurring
+# Purpose: Calculate gaussian log probablity of a value occurring
 def gaussian_log_probability(x, mean, stddev):
     exponent = -((x - mean)**2)/(2*(stddev**2))
     body = -0.5 * math.log(2 * math.pi * (stddev**2))
@@ -55,27 +58,17 @@ def get_predictions(priors, info, x_train):
         probabilities.append(predict(priors, info, row))
     return probabilities
 
-# Input: Directory of model as string
-# Output: Python dict of model
-# Purpose: Load previously saved model
-def import_model(directory):
-    try:
-        with open(directory, "r") as file:
-            model = json.load(file)
-        return model
-    except FileNotFoundError:
-        print("\tModel not found. Please train before testing...")
-        return
-
-def testing(x_test, y_test):
+# Input: x_test dataframe, y_test columns
+# Output: N/A
+# Purpose: Driver for testing
+def test(x_test, y_test):
         model = import_model("model.json")
-        try:
-            priors = model["priors"]
-            info = model["info"]
-        except KeyError:
-            print("\tModel missing priors or info. Please retrain...")
+        if model is None:
             return
+        priors = model["priors"]
+        info = model["info"]
 
         predictions = get_predictions(priors, info, x_test)
         print("\tPredictions calculated... ")
         print(f"\tAccuracy: {accuracy_score(y_test, predictions)}")
+        print("\tTesting complete...\n")

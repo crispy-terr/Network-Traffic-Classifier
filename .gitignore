@@ -3,3 +3,5 @@ __pycache__/
 CIC-IDS2017/
 data/
 model.json
+results.csv
+sample_flows.csv

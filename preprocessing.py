@@ -4,6 +4,15 @@ from pathlib import Path
 from nids_datasets import Dataset
 from sklearn.model_selection import train_test_split 
 
+FEATURES = ["Flow Duration", "Total Fwd Packets", "Total Backward Packets", 
+            "Flow Bytes/s", "Packet Length Mean",
+            "Packet Length Std", "SYN Flag Count", "Flow Packets/s",
+            "source_port"]
+
+SKEWED = ["Flow Duration", "Total Fwd Packets", "Total Backward Packets",
+          "Flow Bytes/s", "Packet Length Mean", "Packet Length Std",
+          "Flow Packets/s"]
+
 # Input: Dataset as string, Subsets as list of strings
 # Output: N/A
 # Purpose: Check if file is downloaded, then download if it isn't
@@ -21,21 +30,16 @@ def dataframe_info(df):
     print(f"Columns: {df.columns}")
     print(f"Shape: {df.shape}")
 
-# Input: Pandas dataframe
-# Output: Pandas dataframe
-# Purpose: Missing / duplicate data handling
-def sanitize_data(df):
-    df = df.drop_duplicates()
-    df = df.dropna()
-    return df
-
 # Input: Pandas dataframe, list of relevant columns
 # Output: Pandas dataframe
 # Purpose: Clear dataframe of irrelevant data
-def get_relevant_data(df, relevant_data):
-    df = df[relevant_data]
+def get_relevant_data(df):
+    df = df[FEATURES + ["attack_label"]]
     return df
 
+# Input: dataframe
+# Output: dataframes and columns of data
+# Purpose: split data for training and testing
 def split_data(df):
     x = df.drop(columns=["attack_label"])
     y = df["attack_label"]
@@ -62,30 +66,26 @@ def load_split():
     y_test = pd.read_parquet(path="data/testing/y_test.parquet").squeeze("columns")
     return x_train, x_test, y_train, y_test
 
+# Input: Pandas dataframe, list of relevant data, list of skewed data
+# Output: Pandas dataframe
+# Purpose: Missing / duplicate data handling
+def sanitize_data(df):
+    df = df.copy()
+    df.columns = df.columns.str.strip()
+    df = df.replace([np.inf, -np.inf], np.nan)
+    df = df.drop_duplicates()
+    df = df.dropna(subset=FEATURES)
+    df[SKEWED] = np.log1p(df[SKEWED].clip(lower=0))
+    return df
+
 # Input: N/A
 # Output: Tuple of 4 datasets used in training and testing
 # Purpose: Process data before training and testing
 def preprocessor():
-    relevant_data = ["Flow Duration", 
-                     "Total Fwd Packets", 
-                     "Total Backward Packets", 
-                     "attack_label", 
-                     "Flow Bytes/s",
-                     "Packet Length Mean",
-                     "Packet Length Std",
-                     "SYN Flag Count", 
-                     "Flow Packets/s",
-                     "source_port"]
-
-    skewed_cols = ["Flow Duration", "Total Fwd Packets", "Total Backward Packets",
-                   "Flow Bytes/s", "Packet Length Mean", "Packet Length Std",
-                   "Flow Packets/s"]
-    
     download_data("CIC-IDS2017", ["Network-Flows"])
     df = pd.read_parquet("CIC-IDS2017/Network-Flows/CICIDS_Flow.parquet")
     df = sanitize_data(df)
-    df = get_relevant_data(df, relevant_data)
-    df[skewed_cols] = np.log1p(df[skewed_cols].clip(lower=0))
+    df = get_relevant_data(df)
     x_train, x_test, y_train, y_test = split_data(df)
     save_split(x_train, x_test, y_train, y_test)
     return x_train, x_test, y_train, y_test
