@@ -5,13 +5,16 @@ from nids_datasets import Dataset
 from sklearn.model_selection import train_test_split 
 
 FEATURES = ["Flow Duration", "Total Fwd Packets", "Total Backward Packets", 
-            "Flow Bytes/s", "Packet Length Mean",
-            "Packet Length Std", "SYN Flag Count", "Flow Packets/s",
-            "source_port"]
+            "Flow Bytes/s", "Packet Length Mean", "Packet Length Std", 
+            "SYN Flag Count", "Flow Packets/s", "source_port"]
 
 SKEWED = ["Flow Duration", "Total Fwd Packets", "Total Backward Packets",
           "Flow Bytes/s", "Packet Length Mean", "Packet Length Std",
           "Flow Packets/s"]
+
+ALIASES = {"flow_duration":"Flow Duration", "tot_fwd_pkts":"Total Fwd Packets", "tot_bwd_pkts":"Total Backward Packets",
+           "flow_byts_s":"Flow Bytes/s", "pkt_len_mean":"Packet Length Mean", "pkt_len_std":"Packet Length Std",
+           "syn_flag_cnt":"SYN Flag Count", "flow_pkts_s":"Flow Packets/s", "src_port":"source_port"}
 
 # Input: Dataset as string, Subsets as list of strings
 # Output: N/A

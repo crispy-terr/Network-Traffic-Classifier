@@ -1,7 +1,10 @@
 .venv/
+.pcap_venv/
 __pycache__/
+pcap/
 CIC-IDS2017/
 data/
 model.json
 results.csv
 sample_flows.csv
+flows_test.csv

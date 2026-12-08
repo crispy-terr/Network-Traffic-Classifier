@@ -1,4 +1,5 @@
 import json
+import pandas as pd
 
 # Input: Dictionary of info, Dictionary of priors
 # Output: N/A
@@ -32,6 +33,3 @@ def import_model(directory):
     except FileNotFoundError:
         print("\tModel not found. Please train before testing...\n")
         return
-
-def generate_sample_flows():
-    
