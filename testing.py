@@ -1,4 +1,5 @@
 from model_utils import import_model
+from training import find_bucket
 from sklearn.metrics import accuracy_score
 import math
 
@@ -58,6 +59,35 @@ def get_predictions(priors, info, x_train):
         probabilities.append(predict(priors, info, row))
     return probabilities
 
+# Input: Priors, class info, edges, row from x_test
+# Output: Best class for row
+# Purpose: get a prediction using categorical bayes model
+def get_categorical_prediction(priors, info, edges, row):
+    bins = {}
+    for col in edges:
+        bins[col] = find_bucket(row[col], edges[col])
+
+    best_class = None
+    best_score = None
+    for class_value, columns in info.items():
+        score = math.log(priors[class_value])
+        for col, log_chances in columns.items():
+            bin_number = bins[col]
+            score += log_chances[bin_number]
+        if best_score is None or score > best_score:
+            best_score = score
+            best_class = class_value
+    return best_class
+
+# Input: Priors, class info, edges, x_test
+# Output: list
+# Purpose: list of predictions using categorical bayes model
+def get_categorical_predictions(priors, info, edges, x_train):
+    probabilities = []
+    for index, row in x_train.iterrows():
+            probabilities.append(get_categorical_prediction(priors, info, edges, row))
+    return probabilities
+
 # Input: x_test dataframe, y_test columns
 # Output: N/A
 # Purpose: Driver for testing
@@ -67,8 +97,9 @@ def test(x_test, y_test):
             return
         priors = model["priors"]
         info = model["info"]
+        edges = model["edges"]
 
-        predictions = get_predictions(priors, info, x_test)
+        predictions = get_categorical_predictions(priors, info, edges, x_test)
         print("\tPredictions calculated... ")
         print(f"\tAccuracy: {accuracy_score(y_test, predictions)}")
         print("\tTesting complete...\n")

@@ -1,7 +1,7 @@
 import pandas as pd
 from preprocessing import sanitize_data, FEATURES
 from model_utils import import_model
-from testing import get_predictions
+from testing import get_categorical_predictions
 
 # Input: Path to csv file
 # Output: N/A
@@ -18,7 +18,7 @@ def classify_file(directory):
         return
     
     df = sanitize_data(df)
-    df["predicted_label"] = get_predictions(model["priors"], model["info"], df[FEATURES])
+    df["predicted_label"] = get_categorical_predictions(model["priors"], model["info"], model["edges"], df[FEATURES])
     print("********************************************")
     print(f"{df["predicted_label"].value_counts()}")
     print("********************************************\n")
