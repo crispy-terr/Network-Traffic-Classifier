@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 from pathlib import Path
 from preprocessing import load_split, preprocessor
 from training import train

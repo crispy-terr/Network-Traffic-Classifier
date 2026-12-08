@@ -4,7 +4,8 @@ __pycache__/
 pcap/
 CIC-IDS2017/
 data/
+sample_flows/
+sample_pcap/
+classified/
 model.json
 results.csv
-sample_flows.csv
-flows_test.csv

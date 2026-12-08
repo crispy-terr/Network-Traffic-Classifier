@@ -102,7 +102,7 @@ def train(x_train, y_train):
     priors = calculate_priors(y_train)
     print("\tPriors calculated...")
 
-    edges = calc_bin_edges(x_train, 20)
+    edges = calc_bin_edges(x_train, 30)
     print("\tEdges calculated...")
 
     info = calc_bucket_probabilities(x_train, y_train, edges)
