@@ -1,6 +1,5 @@
 import numpy as np
 from model_utils import export_categorical_model
-import pandas as pd
 import math
 
 # Input: Dataframe containing classes and frequencies
@@ -96,7 +95,6 @@ def calc_bucket_probabilities(x_train, y_train, edges, smoothing=1):
 # Output: N/A
 # Purpose: Driver for training, save model to json
 def train(x_train, y_train):
-    #x_train, y_train = balance_training_data(x_train, y_train)
     print("\tSplit loaded...")
 
     priors = calculate_priors(y_train)
